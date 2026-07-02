@@ -1,0 +1,485 @@
+<div id="app-root"></div>
+<style>
+  #app-root {
+    --felt: #163829;
+    --felt-deep: #0e2419;
+    --ivory: #EDE6D3;
+    --ivory-dim: #d9d0b8;
+    --ink: #2a2016;
+    --gold: #C9A227;
+    --vermilion: #B23A2E;
+    --line: rgba(237,230,211,0.14);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: radial-gradient(ellipse at 50% -10%, #1e4a36 0%, var(--felt) 45%, var(--felt-deep) 100%);
+    color: var(--ivory);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 18px 14px 40px;
+    box-sizing: border-box;
+  }
+  #app-root * { box-sizing: border-box; }
+
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .header h1 {
+    font-size: 19px;
+    letter-spacing: 0.06em;
+    margin: 0;
+    font-weight: 700;
+  }
+  .header .sub {
+    font-size: 12px;
+    color: var(--ivory-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .hanchan-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .hanchan-bar .num { color: var(--gold); font-weight: 700; }
+
+  .tile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tile-btn {
+    position: relative;
+    background: linear-gradient(180deg, var(--ivory) 0%, var(--ivory-dim) 100%);
+    color: var(--ink);
+    border: none;
+    border-radius: 9px;
+    padding: 18px 8px 14px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.35), 0 6px 10px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .tile-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 0px 0 rgba(0,0,0,0.35), 0 2px 4px rgba(0,0,0,0.25);
+  }
+  .tile-btn .glyph {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .tile-btn .label {
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    color: #4a3f2c;
+  }
+  .tile-btn .count {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: var(--felt-deep);
+    color: var(--gold);
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+  }
+  .tile-btn.gold .glyph { color: var(--gold); }
+  .tile-btn.vermilion .glyph { color: var(--vermilion); }
+
+  .row-secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .ghost-btn {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ivory-dim);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ghost-btn:active { background: rgba(255,255,255,0.06); }
+
+  .rank-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rank-btn {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+    color: var(--ivory-dim);
+    border-radius: 8px;
+    padding: 12px 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rank-btn.active {
+    background: var(--gold);
+    color: var(--felt-deep);
+    border-color: var(--gold);
+  }
+  .tobi-btn {
+    width: 100%;
+    background: rgba(178,58,46,0.15);
+    border: 1px solid var(--vermilion);
+    color: var(--ivory);
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12.5px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tobi-btn.active {
+    background: var(--vermilion);
+    color: var(--ivory);
+    font-weight: 700;
+  }
+  .warn-note {
+    color: var(--vermilion);
+    font-size: 12px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .hrank {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ivory-dim);
+    min-width: 34px;
+  }
+  .hrank.is-top { color: var(--gold); }
+
+  .save-btn {
+    width: 100%;
+    background: var(--gold);
+    color: var(--felt-deep);
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    margin-bottom: 22px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .save-btn:active { filter: brightness(0.92); }
+
+  .section-title {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--ivory-dim);
+    margin: 0 0 8px 2px;
+    text-transform: uppercase;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat-card .val {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .stat-card .lbl {
+    font-size: 10px;
+    color: var(--ivory-dim);
+    margin-top: 3px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: rgba(0,0,0,0.14);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 11.5px;
+  }
+  .history-item .hdate { color: var(--ivory-dim); white-space: nowrap; }
+  .history-item .hcounts {
+    font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+    color: var(--ivory);
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+    white-space: nowrap;
+  }
+  .history-item .del {
+    background: none;
+    border: none;
+    color: var(--vermilion);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .empty-note {
+    color: var(--ivory-dim);
+    font-size: 12px;
+    text-align: center;
+    padding: 16px 0;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+  }
+  .loading-note {
+    text-align: center;
+    color: var(--ivory-dim);
+    font-size: 12px;
+    padding: 20px;
+  }
+</style>
+<script>
+(function(){
+  const root = document.getElementById('app-root');
+
+  const empty = () => ({ tsumo:0, ron:0, riichi:0, houjuu:0, rank:null, tobi:false });
+  let current = empty();
+  let history = [];
+  let ready = false;
+
+  async function loadAll(){
+    try {
+      const c = await window.storage.get('mj_current', false);
+      if (c && c.value) current = JSON.parse(c.value);
+    } catch(e) { /* no current saved yet */ }
+    try {
+      const h = await window.storage.get('mj_history', false);
+      if (h && h.value) history = JSON.parse(h.value);
+    } catch(e) { /* no history yet */ }
+    ready = true;
+    render();
+  }
+
+  async function saveCurrent(){
+    try { await window.storage.set('mj_current', JSON.stringify(current), false); }
+    catch(e){ console.error('save current failed', e); }
+  }
+  async function saveHistory(){
+    try { await window.storage.set('mj_history', JSON.stringify(history), false); }
+    catch(e){ console.error('save history failed', e); }
+  }
+
+  function bump(key, delta){
+    current[key] = Math.max(0, (current[key]||0) + delta);
+    saveCurrent();
+    render();
+  }
+
+  function setRank(r){
+    current.rank = (current.rank === r) ? null : r;
+    if (current.rank !== 3) current.tobi = false;
+    saveCurrent();
+    render();
+  }
+
+  function toggleTobi(){
+    current.tobi = !current.tobi;
+    saveCurrent();
+    render();
+  }
+
+  function finishHanchan(){
+    if (!current.rank) { render(false, true); return; }
+    history.unshift({ ts: Date.now(), ...current });
+    current = empty();
+    saveCurrent();
+    saveHistory();
+    render();
+  }
+
+  function deleteHistory(idx){
+    history.splice(idx,1);
+    saveHistory();
+    render();
+  }
+
+  function fmtDate(ts){
+    const d = new Date(ts);
+    return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  }
+
+  function computeAverages(){
+    if (history.length === 0) return null;
+    const n = history.length;
+    const sum = history.reduce((a,h)=>({
+      tsumo:a.tsumo+h.tsumo, ron:a.ron+h.ron, riichi:a.riichi+h.riichi, houjuu:a.houjuu+h.houjuu,
+      rankSum:a.rankSum+(h.rank||0), topCount:a.topCount+(h.rank===1?1:0), tobiCount:a.tobiCount+(h.tobi?1:0)
+    }), {tsumo:0,ron:0,riichi:0,houjuu:0,rankSum:0,topCount:0,tobiCount:0});
+    return {
+      n,
+      agari: ((sum.tsumo+sum.ron)/n).toFixed(2),
+      riichi: (sum.riichi/n).toFixed(2),
+      houjuu: (sum.houjuu/n).toFixed(2),
+      tsumoRate: (sum.tsumo+sum.ron)>0 ? Math.round(100*sum.tsumo/(sum.tsumo+sum.ron)) : 0,
+      avgRank: (sum.rankSum/n).toFixed(2),
+      topRate: Math.round(100*sum.topCount/n),
+      tobiRate: Math.round(100*sum.tobiCount/n)
+    };
+  }
+
+  function render(unused, needRankWarn){
+    if (!ready){
+      root.innerHTML = '<div class="loading-note">読み込み中…</div>';
+      return;
+    }
+    const avg = computeAverages();
+    const totalThis = current.tsumo+current.ron+current.riichi+current.houjuu;
+
+    root.innerHTML = `
+      <div class="header">
+        <h1>雀卓ログ</h1>
+        <div class="sub">半荘メモ</div>
+      </div>
+
+      <div class="hanchan-bar">
+        <span>今回の半荘</span>
+        <span class="num">保存済み ${history.length} 半荘</span>
+      </div>
+
+      <div class="tile-grid">
+        <button class="tile-btn gold" data-act="tsumo">
+          <span class="count">${current.tsumo}</span>
+          <span class="glyph">自摸</span>
+          <span class="label">自摸和了</span>
+        </button>
+        <button class="tile-btn gold" data-act="ron">
+          <span class="count">${current.ron}</span>
+          <span class="glyph">栄</span>
+          <span class="label">ロン和了</span>
+        </button>
+        <button class="tile-btn" data-act="riichi">
+          <span class="count">${current.riichi}</span>
+          <span class="glyph">立</span>
+          <span class="label">リーチ</span>
+        </button>
+        <button class="tile-btn vermilion" data-act="houjuu">
+          <span class="count">${current.houjuu}</span>
+          <span class="glyph">放</span>
+          <span class="label">放銃</span>
+        </button>
+      </div>
+
+      <div class="row-secondary">
+        <button class="ghost-btn" data-undo="tsumo">自摸 -1</button>
+        <button class="ghost-btn" data-undo="ron">ロン -1</button>
+        <button class="ghost-btn" data-undo="riichi">リーチ -1</button>
+        <button class="ghost-btn" data-undo="houjuu">放銃 -1</button>
+      </div>
+
+      <div class="section-title">終了時の順位</div>
+      <div class="rank-row">
+        ${[1,2,3].map(r=>`
+          <button class="rank-btn ${current.rank===r?'active':''}" data-rank="${r}">${r}着</button>
+        `).join('')}
+      </div>
+      ${current.rank===3 ? `
+        <button class="tobi-btn ${current.tobi?'active':''}" id="tobiBtn">
+          ${current.tobi ? '✓ 飛んだ(0点以下)' : '飛んだ(0点以下)？ タップで記録'}
+        </button>
+      ` : ''}
+      ${needRankWarn ? '<div class="warn-note">保存する前に順位を選んでください</div>' : ''}
+
+      <button class="save-btn" id="finishBtn">この半荘を保存 (${totalThis}件)</button>
+
+      ${avg ? `
+      <div class="section-title">平均(全${avg.n}半荘)</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="val">${avg.agari}</div><div class="lbl">和了/半荘</div></div>
+        <div class="stat-card"><div class="val">${avg.riichi}</div><div class="lbl">リーチ/半荘</div></div>
+        <div class="stat-card"><div class="val">${avg.houjuu}</div><div class="lbl">放銃/半荘</div></div>
+        <div class="stat-card"><div class="val">${avg.tsumoRate}%</div><div class="lbl">ツモ率</div></div>
+        <div class="stat-card"><div class="val">${avg.avgRank}</div><div class="lbl">平均順位</div></div>
+        <div class="stat-card"><div class="val">${avg.topRate}%</div><div class="lbl">トップ率</div></div>
+        <div class="stat-card"><div class="val">${avg.tobiRate}%</div><div class="lbl">飛び率</div></div>
+      </div>` : ''}
+
+      <div class="section-title">履歴</div>
+      <div class="history-list">
+        ${history.length === 0 ? '<div class="empty-note">まだ保存された半荘はありません</div>' :
+          history.map((h,i)=>`
+            <div class="history-item">
+              <span class="hrank ${h.rank===1?'is-top':''}">${h.rank ? h.rank+'着' : '-'}${h.tobi ? ' 飛' : ''}</span>
+              <span class="hdate">${fmtDate(h.ts)}</span>
+              <span class="hcounts">
+                <span>自摸${h.tsumo}</span><span>ロン${h.ron}</span><span>立${h.riichi}</span><span>放${h.houjuu}</span>
+              </span>
+              <button class="del" data-del="${i}">×</button>
+            </div>
+          `).join('')}
+      </div>
+    `;
+
+    root.querySelectorAll('.tile-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> bump(btn.dataset.act, 1));
+    });
+    root.querySelectorAll('.ghost-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> bump(btn.dataset.undo, -1));
+    });
+    root.querySelectorAll('.rank-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> setRank(parseInt(btn.dataset.rank,10)));
+    });
+    const tobiBtn = root.querySelector('#tobiBtn');
+    if (tobiBtn) tobiBtn.addEventListener('click', toggleTobi);
+    root.querySelector('#finishBtn').addEventListener('click', finishHanchan);
+    root.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', ()=> deleteHistory(parseInt(btn.dataset.del,10)));
+    });
+  }
+
+  loadAll();
+})();
+</script>
